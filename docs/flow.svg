@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-label="Flow of an agent action through the gate: no rule means blocked, write tools need a person, allowed actions run, every decision is logged.">
+  <rect width="900" height="360" fill="#101827"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#F6F3EC">
+    <rect x="30" y="140" width="150" height="80" rx="12" fill="#1A2538" stroke="#2B3A55" stroke-width="2"/>
+    <text x="105" y="176" text-anchor="middle">AI agent</text>
+    <text x="105" y="200" text-anchor="middle" font-size="15" fill="#BFC9DA">tries an action</text>
+
+    <rect x="260" y="140" width="170" height="80" rx="12" fill="#E8A93A"/>
+    <text x="345" y="176" text-anchor="middle" fill="#101827" font-weight="bold">Gate</text>
+    <text x="345" y="200" text-anchor="middle" font-size="15" fill="#101827">default answer: no</text>
+
+    <rect x="520" y="30" width="170" height="70" rx="12" fill="#1A2538" stroke="#2B3A55" stroke-width="2"/>
+    <text x="605" y="62" text-anchor="middle">Blocked</text>
+    <text x="605" y="84" text-anchor="middle" font-size="14" fill="#BFC9DA">no rule, limit hit, error</text>
+
+    <rect x="520" y="145" width="170" height="70" rx="12" fill="#1A2538" stroke="#2B3A55" stroke-width="2"/>
+    <text x="605" y="177" text-anchor="middle">Person decides</text>
+    <text x="605" y="199" text-anchor="middle" font-size="14" fill="#BFC9DA">write tools only</text>
+
+    <rect x="520" y="260" width="170" height="70" rx="12" fill="#1A2538" stroke="#2B3A55" stroke-width="2"/>
+    <text x="605" y="292" text-anchor="middle">Allowed, runs</text>
+    <text x="605" y="314" text-anchor="middle" font-size="14" fill="#BFC9DA">rule has owner + why</text>
+
+    <rect x="740" y="140" width="130" height="80" rx="12" fill="#1A2538" stroke="#E8A93A" stroke-width="2"/>
+    <text x="805" y="176" text-anchor="middle">Decision log</text>
+    <text x="805" y="200" text-anchor="middle" font-size="14" fill="#BFC9DA">one line each</text>
+  </g>
+  <g stroke="#BFC9DA" stroke-width="2" fill="none">
+    <path d="M180 180 H260"/>
+    <path d="M430 160 L520 70"/>
+    <path d="M430 180 H520"/>
+    <path d="M430 200 L520 290"/>
+    <path d="M690 65 H715 V160 H740"/>
+    <path d="M690 180 H740"/>
+    <path d="M690 295 H715 V200 H740"/>
+  </g>
+</svg>

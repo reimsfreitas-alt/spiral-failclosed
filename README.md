@@ -4,6 +4,23 @@ A small, fail-closed gate for AI agent tool calls. Standard library only, Python
 
 By Reinaldo Mário Siman de Freitas, Spiral Wealth (digital engineering and AI governance, Brazil).
 
+## See it work
+
+![Flow of an agent action through the gate](docs/flow.svg)
+
+`python3 demo.py` has an agent try six actions. This is the real output:
+
+```
+allowed         read_file        allowed by rule
+allowed         send_email       allowed by rule
+allowed         refund           allowed by rule
+blocked         refund           spend limit would be exceeded (100.0)
+blocked         delete_database  no rule for this tool (default deny)
+allowed         send_email       allowed by rule
+```
+
+The delete is refused because nobody wrote a rule for it. The second refund is refused because it would pass the spend cap. Emails and refunds that pass the cap run only after a person says yes, and every line above is also written to `demo_decisions.jsonl` with the reason, the owner and the assumption.
+
 ## What it does
 
 - **Default deny.** A tool with no rule is blocked.
