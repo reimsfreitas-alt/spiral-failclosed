@@ -1,8 +1,21 @@
+<p align="center"><img src="docs/img/social-preview.jpg" alt="An amber steel gate stopping a stream of blue light" width="720"></p>
+
 # spiral_gate
 
 A small, fail-closed gate for AI agent tool calls. Standard library only, Python 3.9+, one file, 13 tests.
 
 By Reinaldo Mário Siman de Freitas, Spiral Wealth (digital engineering and AI governance, Brazil).
+
+## The four ideas
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/img/default-deny.jpg" width="120" alt="Gate with padlock"><br><b>Default deny</b><br>A tool with no rule is refused.</td>
+<td align="center" width="25%"><img src="docs/img/person-approves.jpg" width="120" alt="Hand pressing a confirm button"><br><b>A person for writes</b><br>Send, pay, delete and deploy need a yes.</td>
+<td align="center" width="25%"><img src="docs/img/owner-and-reason.jpg" width="120" alt="Key with a tag and a speech bubble"><br><b>Owner and reason</b><br>Every permission says who and why.</td>
+<td align="center" width="25%"><img src="docs/img/decision-log.jpg" width="120" alt="Log with a clock"><br><b>Every decision logged</b><br>One line each, with the reason.</td>
+</tr>
+</table>
 
 ## See it work
 
