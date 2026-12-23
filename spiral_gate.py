@@ -8,7 +8,9 @@ Standard library only. Python 3.9+.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import math
 import time
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -17,6 +19,33 @@ from typing import Callable, Optional
 ALLOW = "allowed"
 BLOCK = "blocked"
 NEEDS_APPROVAL = "needs_approval"
+GENESIS = "0" * 64
+
+
+def _digest(entry: dict) -> str:
+    """SHA-256 over the canonical JSON of a log entry (keys sorted, no spaces)."""
+    canon = json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
+def verify_log(log_path: str) -> tuple:
+    """Re-check the hash chain of a decision log. Returns (ok, lines_checked).
+
+    It detects an edited, removed or reordered line. It cannot detect lines cut
+    from the end, or a log rewritten from scratch: keep the last hash elsewhere.
+    """
+    prev, n = GENESIS, 0
+    try:
+        with open(log_path, encoding="utf-8") as fh:
+            for line in fh:
+                entry = json.loads(line)
+                claimed = entry.pop("hash")
+                if entry.get("prev") != prev or _digest(entry) != claimed:
+                    return (False, n)
+                prev, n = claimed, n + 1
+    except (OSError, ValueError, KeyError, AttributeError):
+        return (False, n)
+    return (True, n)
 
 
 @dataclass
@@ -87,6 +116,9 @@ class Gate:
             return Decision(**base, status=BLOCK, reason=f"call limit reached ({rule.max_calls})")
 
         cost = float(action.get("cost", 0) or 0)
+        # NaN compares False with any limit and a negative cost refunds the budget.
+        if not math.isfinite(cost) or cost < 0:
+            return Decision(**base, status=BLOCK, reason="cost must be a finite number, zero or more")
         spent = self.spend.get(tool, 0.0)
         if rule.max_spend is not None and spent + cost > rule.max_spend:
             return Decision(**base, status=BLOCK, reason=f"spend limit would be exceeded ({rule.max_spend})")
@@ -95,7 +127,8 @@ class Gate:
             if self.approver is None:
                 return Decision(**base, status=NEEDS_APPROVAL,
                                 reason="write tool and no approval path configured")
-            if not self.approver(action):
+            # Only a real True approves: "no", "False" or a non-empty object must not.
+            if self.approver(action) is not True:
                 return Decision(**base, status=BLOCK, reason="human approval refused")
 
         self.calls[tool] = n + 1
@@ -106,5 +139,13 @@ class Gate:
         if not self.log_path:
             return
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        entry = dict(asdict(d), prev=self._last_hash())
+        entry["hash"] = _digest(entry)
         with self.log_path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(asdict(d), ensure_ascii=False) + "\n")
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    def _last_hash(self) -> str:
+        if not self.log_path.exists():
+            return GENESIS
+        lines = self.log_path.read_text(encoding="utf-8").splitlines()
+        return json.loads(lines[-1])["hash"] if lines else GENESIS
