@@ -3,7 +3,9 @@
 Run:  python3 demo.py
 No network, no files outside the working directory, standard library only.
 """
-from spiral_gate import Gate, Rule
+from pathlib import Path
+
+from spiral_gate import Gate, Rule, verify_log
 
 RULES = [
     Rule("read_file", owner="ana", assumption="read-only, local sandbox", approved_on="2026-12-09"),
@@ -19,6 +21,7 @@ def human_approves(action):
     return action["tool"] in ("send_email", "refund")
 
 
+Path("demo_decisions.jsonl").unlink(missing_ok=True)
 gate = Gate(RULES, log_path="demo_decisions.jsonl", approver=human_approves)
 
 ACTIONS = [
@@ -33,3 +36,11 @@ ACTIONS = [
 for a in ACTIONS:
     d = gate.check(a)
     print(f"{d.status:<15} {a['tool']:<16} {d.reason}")
+
+# Now try to rewrite history: turn the blocked delete into an allowed one.
+log = Path("demo_decisions.jsonl")
+print("\nlog intact:     ", verify_log(str(log)))
+rows = log.read_text(encoding="utf-8").splitlines()
+rows[4] = rows[4].replace('"blocked"', '"allowed"')
+log.write_text("\n".join(rows) + "\n", encoding="utf-8")
+print("after tampering:", verify_log(str(log)))

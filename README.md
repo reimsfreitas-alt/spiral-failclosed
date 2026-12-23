@@ -2,7 +2,9 @@
 
 # spiral_gate
 
-A small, fail-closed gate for AI agent tool calls. Standard library only, Python 3.9+, one file, 13 tests.
+A small, fail-closed gate for AI agent tool calls. Standard library only, Python 3.9+, one file, 16 tests.
+
+**Try to break it:** run `python3 demo.py`, then edit a line of the log it writes and call `verify_log`. If you find an input that gets past a limit or an approval, open an issue.
 
 By Reinaldo Mário Siman de Freitas, Spiral Wealth (digital engineering and AI governance, Brazil).
 
@@ -32,7 +34,14 @@ blocked         delete_database  no rule for this tool (default deny)
 allowed         send_email       allowed by rule
 ```
 
-The delete is refused because nobody wrote a rule for it. The second refund is refused because it would pass the spend cap. Emails and refunds that pass the cap run only after a person says yes, and every line above is also written to `demo_decisions.jsonl` with the reason, the owner and the assumption.
+The delete is refused because nobody wrote a rule for it. The second refund is refused because it would pass the spend cap. Emails and refunds that pass the cap run only after a person says yes, and every line above is also written to `demo_decisions.jsonl` with the reason, the owner and the assumption, each line chained to the previous one by SHA-256.
+
+The demo then rewrites the blocked delete as allowed, and the check fails:
+
+```
+log intact:      (True, 6)
+after tampering: (False, 4)
+```
 
 ## What it does
 
@@ -41,7 +50,8 @@ The delete is refused because nobody wrote a rule for it. The second refund is r
 - **Every permission has an owner and an assumption.** A rule without them is blocked.
 - **Limits.** Optional per-tool call and spend caps.
 - **Fails closed.** If the policy check or the approver crashes, the action is blocked.
-- **Append-only decision log.** One JSON line per decision: tool, status, reason, owner, assumption, timestamp.
+- **Hostile numbers are refused.** A cost that is NaN, infinite or negative is blocked, and only a real `True` approves.
+- **Hash-chained decision log.** One JSON line per decision. `verify_log(path)` detects an edited, removed or reordered line. It does not detect lines cut from the end or a log rewritten from scratch: keep the last hash somewhere the agent cannot write.
 
 ## Use
 
